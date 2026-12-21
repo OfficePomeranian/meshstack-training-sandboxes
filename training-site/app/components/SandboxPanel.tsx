@@ -160,7 +160,7 @@ export default function SandboxPanel({ lab }: { lab: string }) {
       {(sandbox?.state === "failed" || sandbox?.state === "waiting") && (
         <>
           <p className="status failed">
-            {sandbox.state === "failed" ? "Setting up your lab failed." : "Your lab is waiting for the platform team."}
+            {sandbox.state === "failed" ? "Something went wrong with your lab." : "Your lab is waiting for the platform team."}
           </p>
           <p className="muted">
             Building block {sandbox.uuid}: {sandbox.detail}

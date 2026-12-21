@@ -82,7 +82,7 @@ function toSandbox(bb: BuildingBlock): Sandbox {
 
   let state: SandboxState;
   if (lifecycle?.state === "DELETED") state = "deleted";
-  else if (lifecycle?.markedForDeletion) state = "deleting";
+  else if (lifecycle?.markedForDeletion) state = action === "REVIEW_ERRORS" ? "failed" : "deleting";
   else if (action === "PENDING" || action === "IN_PROGRESS" || action === "WAITING_FOR_DEPENDENCY") state = "provisioning";
   else if (WAITING_ACTIONS.has(action)) state = "waiting";
   else if (health === "SUCCEEDED" && SUCCEEDED_ACTIONS.has(action)) state = "ready";
@@ -97,7 +97,7 @@ function toSandbox(bb: BuildingBlock): Sandbox {
     uuid: bb.metadata.uuid,
     displayName: bb.spec.displayName,
     state,
-    detail: `${health} / ${action}`,
+    detail: `${health} / ${action}${lifecycle?.markedForDeletion ? " while removing" : ""}`,
     createdAt: lifecycle?.created?.timestamp,
     access:
       state === "ready" && out("sign_in_url")
