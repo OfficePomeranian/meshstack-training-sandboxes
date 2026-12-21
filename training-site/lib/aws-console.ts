@@ -32,7 +32,7 @@ export async function consoleSignInLink(
     sessionKey: Credentials.SecretAccessKey,
     sessionToken: Credentials.SessionToken,
   });
-  const tokenResponse = await fetch(`${FEDERATION}?Action=getSigninToken&Session=${encodeURIComponent(session)}`, {
+  const tokenResponse = await fetch(`${FEDERATION}?Action=getSigninToken&SessionType=json&Session=${encodeURIComponent(session)}`, {
     cache: "no-store",
   });
   if (!tokenResponse.ok) throw new Error(`AWS federation endpoint answered HTTP ${tokenResponse.status}`);
