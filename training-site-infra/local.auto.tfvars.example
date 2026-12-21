@@ -1,0 +1,3 @@
+# Copy to local.auto.tfvars (git-ignored).
+aws_profile    = ""
+aws_account_id = ""

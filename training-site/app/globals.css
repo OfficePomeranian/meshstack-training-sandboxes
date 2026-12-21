@@ -205,3 +205,31 @@ details summary {
 details dl {
   margin-top: 0.6rem;
 }
+
+.login {
+  display: flex;
+  justify-content: center;
+  margin: 4rem auto;
+  padding: 0 2rem;
+}
+
+.login .panel {
+  position: static;
+  width: 360px;
+}
+
+.login label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.login input {
+  font: inherit;
+  color: var(--ink);
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}

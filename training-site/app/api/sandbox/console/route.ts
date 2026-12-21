@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
+import { currentTrainee } from "@/lib/auth";
 import { consoleSignInLink } from "@/lib/aws-console";
-import { getConsoleKey } from "@/lib/meshstack";
-
-type Context = { params: Promise<{ uuid: string }> };
+import { findSandboxUuid, getConsoleKey } from "@/lib/meshstack";
 
 const DEFAULT_DESTINATION = "https://console.aws.amazon.com/";
 
@@ -15,14 +14,16 @@ function isConsoleUrl(value: string) {
   }
 }
 
-export async function POST(request: Request, { params }: Context) {
+export async function POST(request: Request) {
+  const trainee = await currentTrainee();
+  if (!trainee) return NextResponse.json({ error: "Please sign in" }, { status: 401 });
   const { destination = DEFAULT_DESTINATION } = (await request.json().catch(() => ({}))) as { destination?: string };
   if (!isConsoleUrl(destination)) return NextResponse.json({ error: "destination must be an AWS Console URL" }, { status: 400 });
   try {
-    const key = await getConsoleKey((await params).uuid);
-    if (!key) return NextResponse.json({ error: "This sandbox has no one-click sign-in" }, { status: 404 });
-    const url = await consoleSignInLink(key, destination, new URL(request.url).origin);
-    return NextResponse.json({ url });
+    const uuid = await findSandboxUuid(trainee.username);
+    const key = uuid ? await getConsoleKey(uuid) : null;
+    if (!key) return NextResponse.json({ error: "Your sandbox has no one-click sign-in" }, { status: 404 });
+    return NextResponse.json({ url: await consoleSignInLink(key, destination, new URL(request.url).origin) });
   } catch (error) {
     return NextResponse.json({ error: (error as Error).message }, { status: 502 });
   }

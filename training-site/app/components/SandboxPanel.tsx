@@ -3,12 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Sandbox } from "@/lib/meshstack";
 
-const STORAGE_KEY = "lab-sandbox-uuid";
 const POLL_MS = 5000;
-
-function traineeName() {
-  return `t-${Math.random().toString(36).slice(2, 8)}`;
-}
 
 function elapsed(since?: string, now = Date.now()) {
   if (!since) return "";
@@ -33,41 +28,29 @@ function Copy({ value }: { value: string }) {
 }
 
 export default function SandboxPanel({ lab }: { lab: string }) {
-  const [uuid, setUuid] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [sandbox, setSandbox] = useState<Sandbox | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [now, setNow] = useState(Date.now());
 
-  useEffect(() => setUuid(localStorage.getItem(STORAGE_KEY)), []);
-
-  const reset = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY);
-    setUuid(null);
-    setSandbox(null);
-    setShowPassword(false);
+  // The server knows the signed-in trainee's sandbox, so a reload or another browser shows the same one.
+  const refresh = useCallback(async () => {
+    const response = await fetch("/api/sandbox");
+    if (response.status === 401) return window.location.reload();
+    const body = await response.json();
+    if (!response.ok) return setError(body.error);
+    setError(null);
+    setSandbox(body && body.state !== "deleted" ? body : null);
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
-    if (!uuid) return;
-    let stopped = false;
-    const poll = async () => {
-      const response = await fetch(`/api/sandboxes/${uuid}`);
-      const body = await response.json();
-      if (stopped) return;
-      if (!response.ok) return setError(body.error);
-      setError(null);
-      if (body.state === "deleted") return reset();
-      setSandbox(body);
-    };
-    poll();
-    const timer = setInterval(poll, POLL_MS);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
-  }, [uuid, reset]);
+    refresh();
+    const timer = setInterval(refresh, POLL_MS);
+    return () => clearInterval(timer);
+  }, [refresh]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -77,23 +60,21 @@ export default function SandboxPanel({ lab }: { lab: string }) {
   async function start() {
     setBusy(true);
     setError(null);
-    const response = await fetch("/api/sandboxes", {
+    const response = await fetch("/api/sandbox", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: traineeName(), lab }),
+      body: JSON.stringify({ lab }),
     });
     const body = await response.json();
     setBusy(false);
     if (!response.ok) return setError(body.error);
-    localStorage.setItem(STORAGE_KEY, body.uuid);
     setSandbox(body);
-    setUuid(body.uuid);
   }
 
   // The tab opens on the click itself, before the link exists, so the browser does not block it as a popup.
   async function openConsole(destination?: string) {
     const tab = window.open("about:blank", "_blank");
-    const response = await fetch(`/api/sandboxes/${uuid}/console`, {
+    const response = await fetch("/api/sandbox/console", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(destination ? { destination } : {}),
@@ -108,9 +89,9 @@ export default function SandboxPanel({ lab }: { lab: string }) {
   }
 
   async function end() {
-    if (!uuid || !confirm("End the lab? Your sandbox account and everything in it will be deleted.")) return;
+    if (!confirm("End the lab? Your sandbox account and everything in it will be deleted.")) return;
     setBusy(true);
-    const response = await fetch(`/api/sandboxes/${uuid}`, { method: "DELETE" });
+    const response = await fetch("/api/sandbox", { method: "DELETE" });
     setBusy(false);
     if (!response.ok) return setError((await response.json()).error);
     setSandbox((s) => (s ? { ...s, state: "deleting" } : s));
@@ -120,7 +101,7 @@ export default function SandboxPanel({ lab }: { lab: string }) {
     <aside className="panel">
       <h2>Your lab environment</h2>
 
-      {!uuid && (
+      {loaded && !sandbox && (
         <>
           <p>Get your own AWS account for this lab, with a login and the lab files ready to go.</p>
           <button className="primary" onClick={start} disabled={busy}>
@@ -129,7 +110,7 @@ export default function SandboxPanel({ lab }: { lab: string }) {
         </>
       )}
 
-      {uuid && !sandbox && !error && <p className="muted">Loading…</p>}
+      {!loaded && !error && <p className="muted">Loading…</p>}
 
       {sandbox?.state === "provisioning" && (
         <>

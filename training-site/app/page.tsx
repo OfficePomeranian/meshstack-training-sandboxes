@@ -1,6 +1,10 @@
+import { currentTrainee } from "@/lib/auth";
+import LoginForm from "./components/LoginForm";
 import SandboxPanel from "./components/SandboxPanel";
 
-export default function CoursePage() {
+export default async function CoursePage() {
+  if (!(await currentTrainee())) return <LoginForm />;
+
   return (
     <main className="course">
       <article>

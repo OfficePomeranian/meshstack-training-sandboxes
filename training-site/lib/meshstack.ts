@@ -45,7 +45,7 @@ async function failure(response: Response, what: string): Promise<Error> {
 
 type BuildingBlock = {
   metadata: { uuid: string };
-  spec: { displayName: string };
+  spec: { displayName: string; inputs?: Record<string, { value: unknown }> };
   status?: {
     healthStatus: string;
     action: string;
@@ -131,6 +131,23 @@ export async function createSandbox(name: string, lab: string): Promise<Sandbox>
   });
   if (!response.ok) throw await failure(response, "Creating the sandbox");
   return toSandbox((await response.json()) as BuildingBlock);
+}
+
+/**
+ * The uuid of the trainee's sandbox, or null. meshStack is the only record of who owns which sandbox:
+ * the trainee's user name is the sandbox's name input.
+ */
+export async function findSandboxUuid(trainee: string): Promise<string | null> {
+  const query = new URLSearchParams({
+    workspaceIdentifier: env("MESHSTACK_WORKSPACE"),
+    versionUuid: env("SANDBOX_DEFINITION_VERSION_UUID"),
+    size: "200",
+  });
+  const response = await meshstack(`/api/meshobjects/meshbuildingblocks?${query}`);
+  if (!response.ok) throw await failure(response, "Listing the sandboxes");
+  const body = (await response.json()) as { _embedded?: { meshBuildingBlocks?: BuildingBlock[] } };
+  const mine = (body._embedded?.meshBuildingBlocks ?? []).find((bb) => bb.spec.inputs?.name?.value === trainee);
+  return mine?.metadata.uuid ?? null;
 }
 
 async function fetchBuildingBlock(uuid: string): Promise<BuildingBlock | null> {
