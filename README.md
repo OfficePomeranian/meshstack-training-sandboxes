@@ -65,7 +65,8 @@ Platform UUIDs, landing zones and Budget Alert definition versions are set in `m
 ## Ordering sandboxes through the API (training site)
 
 For a training site that requests sandboxes through the meshStack API, so that trainees never see meshStack,
-`meshstack-integration-api/` creates two more definitions in `trainings-worksp`. It leaves the class definitions above unchanged.
+`meshstack-integration-api/` creates a workspace `training-site`, makes you its Workspace Manager, and creates two definitions
+and the site's API key in it. It leaves the class definitions above unchanged.
 
 | Definition | Level | Does |
 |---|---|---|
@@ -81,10 +82,15 @@ budget alert did.
 
 The password is a plain output: meshStack has no sensitive outputs. That is acceptable for a short-lived sandbox only.
 
+Put `workspace_manager`, `security_contact`, `budget_contact_emails`, `lab_access_aws_access_key_id`, `repository_url`
+and `git_ref` into a git-ignored `local.auto.tfvars`, and the secret access key into `TF_VAR_lab_access_aws_secret_access_key`.
+A browser login acts in one workspace per provider block, and the default one acts in the new workspace, so apply twice:
+
 ```sh
 cd meshstack-integration-api
 tofu init
-tofu apply -var repository_url=https://github.com/OfficePomeranian/meshstack-training-sandboxes.git -var git_ref=<commit-sha> \
-  -var lab_access_aws_access_key_id=<key id> -var budget_contact_emails=<emails>
-# the secret access key is asked for interactively, or set TF_VAR_lab_access_aws_secret_access_key
+tofu apply -target=meshstack_workspace_user_binding.manager   # workspace and your role in it
+tofu apply                                                    # definitions and the site's API key
 ```
+
+The state holds the site's API key secret: keep it local, as the state of `meshstack-integration` is.

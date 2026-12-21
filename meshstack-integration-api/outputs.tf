@@ -13,3 +13,16 @@ output "lab_access_definition" {
     version_ref = var.bbd_draft ? meshstack_building_block_definition.lab_access.version_latest : meshstack_building_block_definition.lab_access.version_latest_release
   }
 }
+
+output "training_site_api_key" {
+  description = "Credentials for the training site: MESHSTACK_API_KEY and MESHSTACK_API_SECRET. Read the secret with tofu output -raw training_site_api_key_secret."
+  value = {
+    workspace = meshstack_workspace.training_site.metadata.name
+    client_id = meshstack_api_key.training_site.status.client_id
+  }
+}
+
+output "training_site_api_key_secret" {
+  value     = meshstack_api_key.training_site.status.client_secret
+  sensitive = true
+}

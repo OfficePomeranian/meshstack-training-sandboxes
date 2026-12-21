@@ -1,10 +1,11 @@
 # Definitions for a training site that orders sandboxes through the meshStack API instead of the
-# marketplace. They live next to the class definitions of ../meshstack-integration and do not
-# change them.
+# marketplace. They live in a workspace of their own and leave ../meshstack-integration unchanged.
 
 resource "meshstack_building_block_definition" "lab_access" {
+  depends_on = [meshstack_workspace_user_binding.manager]
+
   metadata = {
-    owned_by_workspace = var.owning_workspace_identifier
+    owned_by_workspace = meshstack_workspace.training_site.metadata.name
     tags               = var.bbd_tags
   }
 
@@ -119,8 +120,10 @@ resource "meshstack_building_block_definition" "lab_access" {
 }
 
 resource "meshstack_building_block_definition" "aws_sandbox" {
+  depends_on = [meshstack_workspace_user_binding.manager]
+
   metadata = {
-    owned_by_workspace = var.owning_workspace_identifier
+    owned_by_workspace = meshstack_workspace.training_site.metadata.name
     tags               = var.bbd_tags
   }
 

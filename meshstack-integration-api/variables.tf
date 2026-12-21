@@ -4,10 +4,32 @@ variable "meshstack_profile" {
   default     = "likvid-bank-demo"
 }
 
-variable "owning_workspace_identifier" {
+variable "workspace_identifier" {
   type        = string
-  description = "Workspace that owns the definitions and in which the training site orders sandboxes."
-  default     = "trainings-worksp"
+  description = "Workspace this configuration creates. It owns the definitions, and the training site orders sandboxes in it."
+  default     = "training-site"
+}
+
+variable "admin_workspace_identifier" {
+  type        = string
+  description = "A workspace in which your login has a role. The provider acts from there to create the workspace above."
+  default     = "likvid-cloud"
+}
+
+variable "workspace_manager" {
+  type        = string
+  description = "Your meshStack username (email). Becomes Workspace Manager, so the provider can act in the new workspace. Set it in a git-ignored *.tfvars file."
+}
+
+variable "security_contact" {
+  type        = string
+  description = "Email for the mandatory SecurityContact workspace tag. Set it in a git-ignored *.tfvars file."
+}
+
+variable "site_api_key_expires_at" {
+  type        = string
+  description = "Expiry date of the training site's API key."
+  default     = "2027-01-31"
 }
 
 variable "repository_url" {
