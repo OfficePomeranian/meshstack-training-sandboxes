@@ -74,8 +74,35 @@ resource "meshstack_tenant" "sandbox" {
   }
 }
 
-# 4. A simple resource inside the tenant: the Budget Alert building block from meshStack Hub
+# 4. Optional: a trainee login and lab files inside the tenant, for sandboxes ordered through the API.
+# Its pre-run script waits until the backplane's StackSet role exists in the new account, so the
+# budget alert, whose role arrives the same way, is ordered after it.
+resource "meshstack_building_block" "lab_access" {
+  count = var.lab_access_definition_version_uuid != "" ? 1 : 0
+
+  spec = {
+    building_block_definition_version_ref = {
+      uuid = var.lab_access_definition_version_uuid
+    }
+    display_name = "Lab Access"
+    target_ref   = meshstack_tenant.sandbox.ref
+    inputs = {
+      lab = { value = jsonencode(var.lab) }
+    }
+  }
+
+  lifecycle {
+    postcondition {
+      condition     = self.status.succeeded
+      error_message = "Lab access building block ${self.metadata.uuid} did not succeed (health status ${self.status.health_status}, action ${self.status.action}). See its run in meshPanel."
+    }
+  }
+}
+
+# 5. A simple resource inside the tenant: the Budget Alert building block from meshStack Hub
 resource "meshstack_building_block" "budget_alert" {
+  depends_on = [meshstack_building_block.lab_access]
+
   spec = {
     building_block_definition_version_ref = {
       uuid = var.budget_alert_definition_version_uuid
@@ -104,5 +131,10 @@ locals {
     forecasted_threshold_percent = { value = jsonencode(100) }
   }
 
-  console_url = "https://console.aws.amazon.com/billing/home#/budgets"
+  # try: no lab access building block when none was ordered
+  lab_access_outputs = {
+    for name, output in try(meshstack_building_block.lab_access[0].status.outputs, {}) : name => jsondecode(output.value)
+  }
+
+  console_url = lookup(local.lab_access_outputs, "sign_in_url", "https://console.aws.amazon.com/billing/home#/budgets")
 }

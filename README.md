@@ -61,3 +61,30 @@ Definitions start as drafts (`bbd_draft = true`), orderable only in the owning w
 After a successful test order, apply with `-var bbd_draft=false` to release them to the marketplace.
 
 Platform UUIDs, landing zones and Budget Alert definition versions are set in `meshstack-integration/variables.tf` (`clouds`), the Corndel classes in `corndel_classes`.
+
+## Ordering sandboxes through the API (training site)
+
+For a training site that requests sandboxes through the meshStack API, so that trainees never see meshStack,
+`meshstack-integration-api/` creates two more definitions in `trainings-worksp`. It leaves the class definitions above unchanged.
+
+| Definition | Level | Does |
+|---|---|---|
+| Training Sandbox (AWS, API) | workspace | `aws-sandbox/buildingblock` with `lab_access_definition_version_uuid` set: project, AWS account, **Lab Access**, budget alert. Passes up `sign_in_url`, `username`, `password`, `bucket_url`. |
+| Training Lab Access (AWS) | tenant | `aws-lab-access/buildingblock`: an IAM user with a console password and an S3 bucket with the files of `labs/<lab>/`. |
+
+The site creates one building block of *Training Sandbox (AWS, API)*, polls it until it succeeded, reads its outputs, and deletes it when the lab ends.
+
+Lab Access runs as `likvid-prod-buildingblock-cf-deploy` and assumes `LikvidBuildingBlockServiceRole` in the account,
+the only role the likvid SCP `likvid-prod-DenyCreateIAMUser` lets create IAM users. A StackSet adds that role to a new account a few minutes
+after the account exists, so `prerun.sh` waits until the role can be assumed. Without it, the first run fails, as the first AWS test of the
+budget alert did.
+
+The password is a plain output: meshStack has no sensitive outputs. That is acceptable for a short-lived sandbox only.
+
+```sh
+cd meshstack-integration-api
+tofu init
+tofu apply -var repository_url=https://github.com/OfficePomeranian/meshstack-training-sandboxes.git -var git_ref=<commit-sha> \
+  -var lab_access_aws_access_key_id=<key id> -var budget_contact_emails=<emails>
+# the secret access key is asked for interactively, or set TF_VAR_lab_access_aws_secret_access_key
+```

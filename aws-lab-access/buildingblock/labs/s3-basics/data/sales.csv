@@ -1,0 +1,11 @@
+order_id,region,product,quantity,unit_price
+1001,north,widget,4,12.50
+1002,south,gadget,1,99.00
+1003,east,widget,10,12.50
+1004,west,gizmo,2,45.00
+1005,north,gadget,3,99.00
+1006,south,widget,7,12.50
+1007,east,gizmo,1,45.00
+1008,west,widget,5,12.50
+1009,north,gizmo,6,45.00
+1010,south,gadget,2,99.00

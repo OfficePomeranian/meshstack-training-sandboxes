@@ -21,3 +21,26 @@ output "summary" {
     console_url           = local.console_url
   })
 }
+
+# Passed up from the Lab Access building block, so the training site reads one building block only.
+# null when no lab access was ordered.
+
+output "sign_in_url" {
+  description = "AWS Console sign-in page of the sandbox account."
+  value       = lookup(local.lab_access_outputs, "sign_in_url", null)
+}
+
+output "username" {
+  description = "IAM user name of the trainee."
+  value       = lookup(local.lab_access_outputs, "username", null)
+}
+
+output "password" {
+  description = "Console password of the trainee."
+  value       = lookup(local.lab_access_outputs, "password", null)
+}
+
+output "bucket_url" {
+  description = "AWS Console link to the lab bucket."
+  value       = lookup(local.lab_access_outputs, "bucket_url", null)
+}

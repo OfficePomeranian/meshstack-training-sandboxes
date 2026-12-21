@@ -75,3 +75,19 @@ variable "project_tags" {
   description = "Tags for the sandbox project. projectOwner is filled in with the creator's name."
   default     = {}
 }
+
+# ---------------------------------------------------------------------------
+# Optional lab access, for sandboxes ordered through the meshStack API by a training site
+# ---------------------------------------------------------------------------
+
+variable "lab_access_definition_version_uuid" {
+  type        = string
+  description = "UUID of the released Lab Access building block definition version. Empty orders no lab access."
+  default     = ""
+}
+
+variable "lab" {
+  type        = string
+  description = "Lab whose files the Lab Access building block puts into the sandbox."
+  default     = "s3-basics"
+}
