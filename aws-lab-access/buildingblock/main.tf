@@ -37,6 +37,22 @@ resource "aws_iam_user_login_profile" "trainee" {
   password_reset_required = false
 }
 
+# The training site turns this key into a console sign-in link (sts:GetFederationToken and the AWS
+# federation endpoint), so the trainee needs no password. A federated session never has more rights
+# than this user.
+resource "aws_iam_access_key" "trainee" {
+  user = aws_iam_user.trainee.name
+}
+
+resource "aws_iam_user_policy" "federation" {
+  name = "console-sign-in"
+  user = aws_iam_user.trainee.name
+  policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Action = "sts:GetFederationToken", Resource = "*" }]
+  })
+}
+
 resource "aws_s3_bucket" "lab" {
   bucket        = local.bucket_name
   force_destroy = true

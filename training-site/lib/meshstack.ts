@@ -68,6 +68,7 @@ export type Sandbox = {
     password: string;
     bucketUrl: string;
     accountId: string;
+    oneClick: boolean;
   };
 };
 
@@ -107,6 +108,7 @@ function toSandbox(bb: BuildingBlock): Sandbox {
             password: out("password"),
             bucketUrl: out("bucket_url"),
             accountId: out("platform_tenant_id"),
+            oneClick: out("console_access_key_id") !== "",
           }
         : undefined,
   };
@@ -131,11 +133,27 @@ export async function createSandbox(name: string, lab: string): Promise<Sandbox>
   return toSandbox((await response.json()) as BuildingBlock);
 }
 
-export async function getSandbox(uuid: string): Promise<Sandbox> {
+async function fetchBuildingBlock(uuid: string): Promise<BuildingBlock | null> {
   const response = await meshstack(`/api/meshobjects/meshbuildingblocks/${encodeURIComponent(uuid)}`);
-  if (response.status === 404) return { uuid, displayName: "", state: "deleted", detail: "not found" };
+  if (response.status === 404) return null;
   if (!response.ok) throw await failure(response, "Reading the sandbox");
-  return toSandbox((await response.json()) as BuildingBlock);
+  return (await response.json()) as BuildingBlock;
+}
+
+export async function getSandbox(uuid: string): Promise<Sandbox> {
+  const bb = await fetchBuildingBlock(uuid);
+  return bb ? toSandbox(bb) : { uuid, displayName: "", state: "deleted", detail: "not found" };
+}
+
+/** The trainee's access key, which never leaves the server. null while the sandbox is not ready. */
+export async function getConsoleKey(uuid: string): Promise<{ accessKeyId: string; secretAccessKey: string } | null> {
+  const bb = await fetchBuildingBlock(uuid);
+  if (!bb || toSandbox(bb).state !== "ready") return null;
+  const accessKeyId = bb.status?.outputs?.console_access_key_id?.value;
+  const secretAccessKey = bb.status?.outputs?.console_secret_access_key?.value;
+  return typeof accessKeyId === "string" && accessKeyId && typeof secretAccessKey === "string"
+    ? { accessKeyId, secretAccessKey }
+    : null;
 }
 
 export async function deleteSandbox(uuid: string): Promise<void> {

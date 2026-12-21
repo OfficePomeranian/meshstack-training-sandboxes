@@ -192,3 +192,16 @@ dd {
   font-size: 0.9rem;
   word-break: break-word;
 }
+
+.link.left {
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+details summary {
+  cursor: pointer;
+}
+
+details dl {
+  margin-top: 0.6rem;
+}

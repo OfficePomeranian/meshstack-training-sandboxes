@@ -20,6 +20,17 @@ output "password" {
   value       = nonsensitive(aws_iam_user_login_profile.trainee.password)
 }
 
+output "console_access_key_id" {
+  description = "Access key of the IAM user, for one-click console sign-in through the training site."
+  value       = aws_iam_access_key.trainee.id
+}
+
+# Plain for the same reason as the password.
+output "console_secret_access_key" {
+  description = "Secret of the access key, for one-click console sign-in through the training site."
+  value       = nonsensitive(aws_iam_access_key.trainee.secret)
+}
+
 output "bucket_name" {
   description = "S3 bucket with the lab files."
   value       = aws_s3_bucket.lab.id

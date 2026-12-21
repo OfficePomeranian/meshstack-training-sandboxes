@@ -40,6 +40,16 @@ output "password" {
   value       = lookup(local.lab_access_outputs, "password", null)
 }
 
+output "console_access_key_id" {
+  description = "Access key of the trainee, for one-click console sign-in."
+  value       = lookup(local.lab_access_outputs, "console_access_key_id", null)
+}
+
+output "console_secret_access_key" {
+  description = "Secret of the trainee's access key, for one-click console sign-in."
+  value       = lookup(local.lab_access_outputs, "console_secret_access_key", null)
+}
+
 output "bucket_url" {
   description = "AWS Console link to the lab bucket."
   value       = lookup(local.lab_access_outputs, "bucket_url", null)

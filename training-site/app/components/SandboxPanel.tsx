@@ -90,6 +90,23 @@ export default function SandboxPanel({ lab }: { lab: string }) {
     setUuid(body.uuid);
   }
 
+  // The tab opens on the click itself, before the link exists, so the browser does not block it as a popup.
+  async function openConsole(destination?: string) {
+    const tab = window.open("about:blank", "_blank");
+    const response = await fetch(`/api/sandboxes/${uuid}/console`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(destination ? { destination } : {}),
+    });
+    const body = await response.json();
+    if (!response.ok) {
+      tab?.close();
+      return setError(body.error);
+    }
+    if (tab) tab.location.href = body.url;
+    else window.location.href = body.url;
+  }
+
   async function end() {
     if (!uuid || !confirm("End the lab? Your sandbox account and everything in it will be deleted.")) return;
     setBusy(true);
@@ -125,30 +142,46 @@ export default function SandboxPanel({ lab }: { lab: string }) {
       {sandbox?.state === "ready" && sandbox.access && (
         <>
           <p className="status ready">Ready</p>
-          <a className="primary button" href={sandbox.access.signInUrl} target="_blank" rel="noreferrer">
-            Open AWS Console
-          </a>
-          <dl>
-            <dt>Account</dt>
-            <dd>
-              <code>{sandbox.access.accountId}</code> <Copy value={sandbox.access.accountId} />
-            </dd>
-            <dt>User name</dt>
-            <dd>
-              <code>{sandbox.access.username}</code> <Copy value={sandbox.access.username} />
-            </dd>
-            <dt>Password</dt>
-            <dd>
-              <code>{showPassword ? sandbox.access.password : "••••••••••••"}</code>{" "}
-              <button className="link" onClick={() => setShowPassword((v) => !v)}>
-                {showPassword ? "Hide" : "Show"}
-              </button>{" "}
-              <Copy value={sandbox.access.password} />
-            </dd>
-          </dl>
-          <a href={sandbox.access.bucketUrl} target="_blank" rel="noreferrer">
-            Open the lab files in S3 →
-          </a>
+          {sandbox.access.oneClick ? (
+            <>
+              <button className="primary" onClick={() => openConsole()}>
+                Open AWS Console
+              </button>
+              <button className="link left" onClick={() => openConsole(sandbox.access!.bucketUrl)}>
+                Open the lab files in S3 →
+              </button>
+            </>
+          ) : (
+            <>
+              <a className="primary button" href={sandbox.access.signInUrl} target="_blank" rel="noreferrer">
+                Open AWS Console
+              </a>
+              <a href={sandbox.access.bucketUrl} target="_blank" rel="noreferrer">
+                Open the lab files in S3 →
+              </a>
+            </>
+          )}
+          <details open={!sandbox.access.oneClick}>
+            <summary className="muted">Account and password</summary>
+            <dl>
+              <dt>Account</dt>
+              <dd>
+                <code>{sandbox.access.accountId}</code> <Copy value={sandbox.access.accountId} />
+              </dd>
+              <dt>User name</dt>
+              <dd>
+                <code>{sandbox.access.username}</code> <Copy value={sandbox.access.username} />
+              </dd>
+              <dt>Password</dt>
+              <dd>
+                <code>{showPassword ? sandbox.access.password : "••••••••••••"}</code>{" "}
+                <button className="link" onClick={() => setShowPassword((v) => !v)}>
+                  {showPassword ? "Hide" : "Show"}
+                </button>{" "}
+                <Copy value={sandbox.access.password} />
+              </dd>
+            </dl>
+          </details>
           <button className="danger" onClick={end} disabled={busy}>
             End lab
           </button>

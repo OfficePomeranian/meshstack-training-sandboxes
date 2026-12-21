@@ -100,6 +100,16 @@ resource "meshstack_building_block_definition" "lab_access" {
         display_name    = "Password"
         type            = "STRING"
       }
+      console_access_key_id = {
+        assignment_type = "NONE"
+        display_name    = "Console Access Key ID"
+        type            = "STRING"
+      }
+      console_secret_access_key = {
+        assignment_type = "NONE"
+        display_name    = "Console Secret Access Key"
+        type            = "STRING"
+      }
       bucket_name = {
         assignment_type = "NONE"
         display_name    = "Lab bucket"
@@ -248,6 +258,16 @@ resource "meshstack_building_block_definition" "aws_sandbox" {
       password = {
         assignment_type = "NONE"
         display_name    = "Password"
+        type            = "STRING"
+      }
+      console_access_key_id = {
+        assignment_type = "NONE"
+        display_name    = "Console Access Key ID"
+        type            = "STRING"
+      }
+      console_secret_access_key = {
+        assignment_type = "NONE"
+        display_name    = "Console Secret Access Key"
         type            = "STRING"
       }
       bucket_url = {
