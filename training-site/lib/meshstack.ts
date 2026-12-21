@@ -1,0 +1,144 @@
+import "server-only";
+
+const MEDIA_TYPE = "application/vnd.meshcloud.api.meshbuildingblock.v2.hal+json";
+
+function env(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set`);
+  return value;
+}
+
+let token: { value: string; expiresAt: number } | undefined;
+
+async function accessToken(): Promise<string> {
+  if (token && Date.now() < token.expiresAt) return token.value;
+
+  const response = await fetch(`${env("MESHSTACK_ENDPOINT")}/api/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clientId: env("MESHSTACK_API_KEY"), clientSecret: env("MESHSTACK_API_SECRET") }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`meshStack login failed: HTTP ${response.status}`);
+
+  const body = (await response.json()) as { access_token: string; expires_in: number };
+  token = { value: body.access_token, expiresAt: Date.now() + (body.expires_in - 30) * 1000 };
+  return token.value;
+}
+
+async function meshstack(path: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(`${env("MESHSTACK_ENDPOINT")}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${await accessToken()}`,
+      Accept: MEDIA_TYPE,
+      ...(init.body ? { "Content-Type": MEDIA_TYPE } : {}),
+    },
+    cache: "no-store",
+  });
+}
+
+async function failure(response: Response, what: string): Promise<Error> {
+  const body = await response.text();
+  return new Error(`${what} failed: HTTP ${response.status} ${body.slice(0, 500)}`);
+}
+
+type BuildingBlock = {
+  metadata: { uuid: string };
+  spec: { displayName: string };
+  status?: {
+    healthStatus: string;
+    action: string;
+    outputs: Record<string, { value: unknown }>;
+    lifecycle?: { state?: string; created?: { timestamp: string }; markedForDeletion?: unknown };
+  };
+};
+
+export type SandboxState = "provisioning" | "ready" | "failed" | "waiting" | "deleting" | "deleted";
+
+export type Sandbox = {
+  uuid: string;
+  displayName: string;
+  state: SandboxState;
+  detail: string;
+  createdAt?: string;
+  access?: {
+    signInUrl: string;
+    username: string;
+    password: string;
+    bucketUrl: string;
+    accountId: string;
+  };
+};
+
+const SUCCEEDED_ACTIONS = new Set(["NO_ACTION", "UPGRADE_AVAILABLE", "REVIEW_DRIFT"]);
+const WAITING_ACTIONS = new Set(["PROVIDE_INPUT", "APPROVE_RUN"]);
+
+function toSandbox(bb: BuildingBlock): Sandbox {
+  const status = bb.status;
+  const action = status?.action ?? "PENDING";
+  const health = status?.healthStatus ?? "NONE";
+  const lifecycle = status?.lifecycle;
+
+  let state: SandboxState;
+  if (lifecycle?.state === "DELETED") state = "deleted";
+  else if (lifecycle?.markedForDeletion) state = "deleting";
+  else if (action === "PENDING" || action === "IN_PROGRESS" || action === "WAITING_FOR_DEPENDENCY") state = "provisioning";
+  else if (WAITING_ACTIONS.has(action)) state = "waiting";
+  else if (health === "SUCCEEDED" && SUCCEEDED_ACTIONS.has(action)) state = "ready";
+  else state = "failed";
+
+  const out = (name: string) => {
+    const value = status?.outputs?.[name]?.value;
+    return typeof value === "string" ? value : "";
+  };
+
+  return {
+    uuid: bb.metadata.uuid,
+    displayName: bb.spec.displayName,
+    state,
+    detail: `${health} / ${action}`,
+    createdAt: lifecycle?.created?.timestamp,
+    access:
+      state === "ready" && out("sign_in_url")
+        ? {
+            signInUrl: out("sign_in_url"),
+            username: out("username"),
+            password: out("password"),
+            bucketUrl: out("bucket_url"),
+            accountId: out("platform_tenant_id"),
+          }
+        : undefined,
+  };
+}
+
+export async function createSandbox(name: string, lab: string): Promise<Sandbox> {
+  const response = await meshstack("/api/meshobjects/meshbuildingblocks", {
+    method: "POST",
+    body: JSON.stringify({
+      kind: "meshBuildingBlock",
+      apiVersion: "v2",
+      spec: {
+        buildingBlockDefinitionVersionRef: { uuid: env("SANDBOX_DEFINITION_VERSION_UUID") },
+        targetRef: { kind: "meshWorkspace", name: env("MESHSTACK_WORKSPACE") },
+        displayName: `Lab ${lab} – ${name}`,
+        inputs: { name: { value: name }, lab: { value: lab } },
+        parentBuildingBlockRefs: [],
+      },
+    }),
+  });
+  if (!response.ok) throw await failure(response, "Creating the sandbox");
+  return toSandbox((await response.json()) as BuildingBlock);
+}
+
+export async function getSandbox(uuid: string): Promise<Sandbox> {
+  const response = await meshstack(`/api/meshobjects/meshbuildingblocks/${encodeURIComponent(uuid)}`);
+  if (response.status === 404) return { uuid, displayName: "", state: "deleted", detail: "not found" };
+  if (!response.ok) throw await failure(response, "Reading the sandbox");
+  return toSandbox((await response.json()) as BuildingBlock);
+}
+
+export async function deleteSandbox(uuid: string): Promise<void> {
+  const response = await meshstack(`/api/meshobjects/meshbuildingblocks/${encodeURIComponent(uuid)}`, { method: "DELETE" });
+  if (!response.ok && response.status !== 404) throw await failure(response, "Deleting the sandbox");
+}
