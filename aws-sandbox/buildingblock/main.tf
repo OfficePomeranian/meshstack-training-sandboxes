@@ -101,6 +101,7 @@ resource "meshstack_building_block" "lab_access" {
 
 # 5. A simple resource inside the tenant: the Budget Alert building block from meshStack Hub
 resource "meshstack_building_block" "budget_alert" {
+  count      = var.budget_alert_definition_version_uuid == "" ? 0 : 1
   depends_on = [meshstack_building_block.lab_access]
 
   spec = {

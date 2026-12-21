@@ -15,7 +15,7 @@ output "summary" {
     project_name          = meshstack_project.sandbox.metadata.name
     tenant_uuid           = meshstack_tenant.sandbox.metadata.uuid
     platform_tenant_id    = meshstack_tenant.sandbox.spec.platform_tenant_id
-    budget_alert_uuid     = meshstack_building_block.budget_alert.metadata.uuid
+    budget_alert_uuid     = one(meshstack_building_block.budget_alert[*].metadata.uuid)
     monthly_budget_amount = var.monthly_budget_amount
     contact_emails        = join(", ", local.contact_emails)
     console_url           = local.console_url

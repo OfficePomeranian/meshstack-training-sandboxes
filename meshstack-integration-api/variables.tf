@@ -89,10 +89,12 @@ variable "aws_sandbox" {
   })
   description = "Where the AWS sandbox lands; the same values as the aws entry of meshstack-integration's clouds."
   default = {
-    platform_uuid                        = "a73f79d1-d2f4-11ed-8b54-0e0c9ab060b8" # likvid-cloud / aws
-    landing_zone_name                    = "likvid-aws-dev"
-    landing_zone_clearance               = "cloud-native"
-    budget_alert_definition_version_uuid = "578948a2-36ca-473d-8173-0de9fac32d4b" # AWS Budget Alert v2
+    platform_uuid          = "a73f79d1-d2f4-11ed-8b54-0e0c9ab060b8" # likvid-cloud / aws
+    landing_zone_name      = "likvid-aws-dev"
+    landing_zone_clearance = "cloud-native"
+    # Empty: no budget alert. AWS Budget Alert v2 (578948a2-36ca-473d-8173-0de9fac32d4b) declares
+    # contact_emails as a string while its module expects a list, so every run of it fails.
+    budget_alert_definition_version_uuid = ""
   }
 }
 
