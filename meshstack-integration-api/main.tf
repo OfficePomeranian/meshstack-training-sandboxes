@@ -86,7 +86,7 @@ resource "meshstack_building_block_definition" "lab_access" {
 
     outputs = {
       sign_in_url = {
-        assignment_type = "SIGN_IN_URL"
+        assignment_type = "RESOURCE_URL"
         display_name    = "Sign in to the AWS Console"
         type            = "STRING"
       }
@@ -106,7 +106,7 @@ resource "meshstack_building_block_definition" "lab_access" {
         type            = "STRING"
       }
       bucket_url = {
-        assignment_type = "RESOURCE_URL"
+        assignment_type = "NONE"
         display_name    = "Open the lab bucket"
         type            = "STRING"
       }
@@ -236,7 +236,7 @@ resource "meshstack_building_block_definition" "aws_sandbox" {
         type            = "STRING"
       }
       sign_in_url = {
-        assignment_type = "SIGN_IN_URL"
+        assignment_type = "RESOURCE_URL"
         display_name    = "Sign in to the AWS Console"
         type            = "STRING"
       }
@@ -251,7 +251,7 @@ resource "meshstack_building_block_definition" "aws_sandbox" {
         type            = "STRING"
       }
       bucket_url = {
-        assignment_type = "RESOURCE_URL"
+        assignment_type = "NONE"
         display_name    = "Open the lab bucket"
         type            = "STRING"
       }
