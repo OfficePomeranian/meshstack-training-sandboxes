@@ -119,7 +119,7 @@ export async function createSandbox(name: string, lab: string): Promise<Sandbox>
       kind: "meshBuildingBlock",
       apiVersion: "v2",
       spec: {
-        buildingBlockDefinitionVersionRef: { uuid: env("SANDBOX_DEFINITION_VERSION_UUID") },
+        buildingBlockDefinitionVersionRef: { kind: "meshBuildingBlockDefinitionVersion", uuid: env("SANDBOX_DEFINITION_VERSION_UUID") },
         targetRef: { kind: "meshWorkspace", name: env("MESHSTACK_WORKSPACE") },
         displayName: `Lab ${lab} – ${name}`,
         inputs: { name: { value: name }, lab: { value: lab } },

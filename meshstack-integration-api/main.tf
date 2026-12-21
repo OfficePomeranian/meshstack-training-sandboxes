@@ -262,19 +262,6 @@ resource "meshstack_building_block_definition" "aws_sandbox" {
       }
     }
 
-    permissions = [
-      "BUILDINGBLOCK_DELETE",
-      "BUILDINGBLOCK_LIST",
-      "BUILDINGBLOCK_SAVE",
-      "PROJECTPRINCIPALROLE_DELETE",
-      "PROJECTPRINCIPALROLE_LIST",
-      "PROJECTPRINCIPALROLE_SAVE",
-      "PROJECT_DELETE",
-      "PROJECT_LIST",
-      "PROJECT_SAVE",
-      "TENANT_DELETE",
-      "TENANT_LIST",
-      "TENANT_SAVE",
-    ]
+    permissions = local.sandbox_permissions
   }
 }

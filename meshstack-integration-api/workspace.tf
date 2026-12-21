@@ -33,6 +33,25 @@ resource "meshstack_workspace_user_binding" "manager" {
   subject    = { name = var.workspace_manager }
 }
 
+locals {
+  # The sandbox definition runs with these permissions. meshStack lets a caller order it only if the
+  # caller holds all of them too, so the site's API key carries the same list.
+  sandbox_permissions = [
+    "BUILDINGBLOCK_DELETE",
+    "BUILDINGBLOCK_LIST",
+    "BUILDINGBLOCK_SAVE",
+    "PROJECTPRINCIPALROLE_DELETE",
+    "PROJECTPRINCIPALROLE_LIST",
+    "PROJECTPRINCIPALROLE_SAVE",
+    "PROJECT_DELETE",
+    "PROJECT_LIST",
+    "PROJECT_SAVE",
+    "TENANT_DELETE",
+    "TENANT_LIST",
+    "TENANT_SAVE",
+  ]
+}
+
 resource "meshstack_api_key" "training_site" {
   depends_on = [meshstack_workspace_user_binding.manager]
 
@@ -42,7 +61,7 @@ resource "meshstack_api_key" "training_site" {
 
   spec = {
     display_name = "training-site"
-    permissions  = ["BUILDINGBLOCK_LIST", "BUILDINGBLOCK_SAVE", "BUILDINGBLOCK_DELETE"]
+    permissions  = local.sandbox_permissions
     expires_at   = var.site_api_key_expires_at
   }
 }
