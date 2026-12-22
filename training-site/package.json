@@ -2,7 +2,7 @@
   "name": "training-site",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "env -u MESHSTACK_ENDPOINT -u MESHSTACK_WORKSPACE -u MESHSTACK_API_KEY -u MESHSTACK_API_SECRET next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"

@@ -29,3 +29,6 @@ mise x -- npm run dev
 Trainee passwords: `tofu -chdir=../training-site-infra output -json trainee_passwords`.
 Use one private browser window per trainee: a leftover AWS Console session in the same browser makes the
 sign-in link fail with "Credentials invalid".
+
+`npm run dev` ignores `MESHSTACK_*` variables from your shell, because Next.js would prefer them over
+`.env.local` and the site would talk to a different meshStack.
