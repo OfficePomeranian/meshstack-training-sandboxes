@@ -30,8 +30,7 @@ export default async function CoursePage() {
           folders to make navigation easier.
         </p>
         <p>
-          Buckets are private by default. Your lab bucket blocks all public access, and your sandbox account is
-          limited to the regions and services this course needs.
+          Buckets are private by default. Your lab bucket blocks all public access.
         </p>
 
         <h2>Lab: S3 basics</h2>
