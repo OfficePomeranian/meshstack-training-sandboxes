@@ -98,6 +98,42 @@ variable "aws_sandbox" {
   }
 }
 
+variable "cloud_sandboxes" {
+  type = map(object({
+    cloud_name                           = string
+    tenant_noun                          = string
+    tenant_id_label                      = string
+    platform_uuid                        = string
+    landing_zone_name                    = string
+    landing_zone_clearance               = string
+    budget_alert_definition_version_uuid = string
+    symbol                               = string
+  }))
+  description = "The other clouds; the same values as in meshstack-integration's clouds. The key picks the module folder <key>-sandbox."
+  default = {
+    azure = {
+      cloud_name                           = "Azure"
+      tenant_noun                          = "Azure subscription"
+      tenant_id_label                      = "Azure Subscription ID"
+      platform_uuid                        = "a73f784d-d2f4-11ed-8b54-0e0c9ab060b8" # likvid-cloud / azure
+      landing_zone_name                    = "likvid-azure-sandbox"
+      landing_zone_clearance               = "sandbox"
+      budget_alert_definition_version_uuid = "a0aa1ded-8021-4bd6-9f9d-6c2194bd484c" # Azure Subscription Budget Alert v13
+      symbol                               = "https://raw.githubusercontent.com/meshcloud/meshstack-hub/main/modules/azure/logo.svg"
+    }
+    gcp = {
+      cloud_name                           = "GCP"
+      tenant_noun                          = "Google Cloud project"
+      tenant_id_label                      = "GCP Project ID"
+      platform_uuid                        = "a73f78f2-d2f4-11ed-8b54-0e0c9ab060b8" # likvid-cloud / gcp
+      landing_zone_name                    = "likvid-gcp-dev"
+      landing_zone_clearance               = "cloud-native"
+      budget_alert_definition_version_uuid = "c4311e74-82e6-4c18-8ebb-130bce8c6614" # GCP Budget Alert v2
+      symbol                               = "https://raw.githubusercontent.com/meshcloud/meshstack-hub/main/modules/gcp/logo.png"
+    }
+  }
+}
+
 variable "monthly_budget_amount" {
   type        = number
   description = "Monthly budget of every sandbox."

@@ -6,6 +6,14 @@ output "aws_sandbox_definition" {
   }
 }
 
+output "cloud_sandbox_version_uuids" {
+  description = "SANDBOX_DEFINITION_VERSION_UUID_<CLOUD> for the training site."
+  value = {
+    for cloud, definition in meshstack_building_block_definition.cloud_sandbox :
+    cloud => var.bbd_draft ? definition.version_latest.uuid : definition.version_latest_release.uuid
+  }
+}
+
 output "lab_access_definition" {
   description = "The Lab Access definition the sandbox orders as its child."
   value = {
