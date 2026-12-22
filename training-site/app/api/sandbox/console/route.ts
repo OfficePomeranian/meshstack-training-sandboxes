@@ -23,7 +23,9 @@ export async function POST(request: Request) {
     const uuid = await findSandboxUuid(trainee.username);
     const key = uuid ? await getConsoleKey(uuid) : null;
     if (!key) return NextResponse.json({ error: "Your sandbox has no one-click sign-in" }, { status: 404 });
-    return NextResponse.json({ url: await consoleSignInLink(key, destination, new URL(request.url).origin) });
+    // Behind a proxy request.url holds an internal address; the browser's Origin header has the public one.
+    const issuer = request.headers.get("origin") ?? new URL(request.url).origin;
+    return NextResponse.json({ url: await consoleSignInLink(key, destination, issuer) });
   } catch (error) {
     return NextResponse.json({ error: (error as Error).message }, { status: 502 });
   }

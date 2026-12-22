@@ -32,3 +32,18 @@ sign-in link fail with "Credentials invalid".
 
 `npm run dev` ignores `MESHSTACK_*` variables from your shell, because Next.js would prefer them over
 `.env.local` and the site would talk to a different meshStack.
+
+## Deploy
+
+The site runs on Amplify Gen 3 in the training site's own AWS account, in `eu-west-1` (Amplify isn't offered in
+`eu-central-1`). `amplify.jsonc` holds the build settings. The settings from `.env.example` are stored in Amplify
+per environment (`aws amplifygen3 var set`), `MESHSTACK_API_SECRET` with `--secret`. They apply from the next deployment.
+
+```bash
+export AWS_PROFILE=training-site-platform AWS_REGION=eu-west-1
+aws amplifygen3 deploy                 # preview
+aws amplifygen3 deploy -e production   # needs its own settings: var set ... -e production
+```
+
+This needs a recent AWS CLI (2.44.5 works, 2.41.1 doesn't have the command). `deploy` uploads the working tree, including
+uncommitted changes.

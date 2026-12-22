@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     response.cookies.set(SESSION_COOKIE, session.idToken, {
       httpOnly: true,
       sameSite: "lax",
-      secure: new URL(request.url).protocol === "https:",
+      secure: process.env.NODE_ENV === "production",
       maxAge: session.expiresIn,
       path: "/",
     });
