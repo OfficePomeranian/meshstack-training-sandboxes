@@ -112,13 +112,15 @@ variable "cloud_sandboxes" {
   description = "The other clouds; the same values as in meshstack-integration's clouds. The key picks the module folder <key>-sandbox."
   default = {
     azure = {
-      cloud_name                           = "Azure"
-      tenant_noun                          = "Azure subscription"
-      tenant_id_label                      = "Azure Subscription ID"
-      platform_uuid                        = "a73f784d-d2f4-11ed-8b54-0e0c9ab060b8" # likvid-cloud / azure
-      landing_zone_name                    = "likvid-azure-sandbox"
-      landing_zone_clearance               = "sandbox"
-      budget_alert_definition_version_uuid = "a0aa1ded-8021-4bd6-9f9d-6c2194bd484c" # Azure Subscription Budget Alert v13
+      cloud_name             = "Azure"
+      tenant_noun            = "Azure subscription"
+      tenant_id_label        = "Azure Subscription ID"
+      platform_uuid          = "a73f784d-d2f4-11ed-8b54-0e0c9ab060b8" # likvid-cloud / azure
+      landing_zone_name      = "likvid-azure-sandbox"
+      landing_zone_clearance = "sandbox"
+      # Empty: no budget alert. Azure Subscription Budget Alert v13 (a0aa1ded-8021-4bd6-9f9d-6c2194bd484c)
+      # sometimes fails to delete, because Azure refuses to register Microsoft.CustomProviders for it.
+      budget_alert_definition_version_uuid = ""
       symbol                               = "https://raw.githubusercontent.com/meshcloud/meshstack-hub/main/modules/azure/logo.svg"
     }
     gcp = {
