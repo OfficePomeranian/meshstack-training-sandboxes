@@ -5,6 +5,24 @@ import type { Sandbox } from "@/lib/meshstack";
 
 const POLL_MS = 5000;
 
+// AWS refuses a sign-in link while the browser still has another trainee's console session, and its
+// sign-out does not redirect to a sign-in link. So the new tab signs out first, then gets the link.
+const AWS_SIGN_OUT = "https://signin.aws.amazon.com/oauth?Action=logout";
+const SIGN_OUT_TIMEOUT_MS = 8000;
+
+/** Waits until the tab has loaded AWS's page after the sign-out: from then on its address is off limits to us. */
+async function signedOut(tab: Window) {
+  const deadline = Date.now() + SIGN_OUT_TIMEOUT_MS;
+  while (Date.now() < deadline && !tab.closed) {
+    try {
+      void tab.location.href;
+    } catch {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
 function elapsed(since?: string, now = Date.now()) {
   if (!since) return "";
   const seconds = Math.max(0, Math.floor((now - Date.parse(since)) / 1000));
@@ -73,12 +91,15 @@ export default function SandboxPanel({ lab }: { lab: string }) {
 
   // The tab opens on the click itself, before the link exists, so the browser does not block it as a popup.
   async function openConsole(destination?: string) {
-    const tab = window.open("about:blank", "_blank");
-    const response = await fetch("/api/sandbox/console", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(destination ? { destination } : {}),
-    });
+    const tab = window.open(AWS_SIGN_OUT, "_blank");
+    const [response] = await Promise.all([
+      fetch("/api/sandbox/console", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(destination ? { destination } : {}),
+      }),
+      tab && signedOut(tab),
+    ]);
     const body = await response.json();
     if (!response.ok) {
       tab?.close();
