@@ -1,4 +1,5 @@
 import { currentTrainee } from "@/lib/auth";
+import { offeredClouds } from "@/lib/meshstack";
 import LoginForm from "./components/LoginForm";
 import SandboxPanel from "./components/SandboxPanel";
 
@@ -47,7 +48,7 @@ export default async function CoursePage() {
         </ol>
       </article>
 
-      <SandboxPanel lab="s3-basics" />
+      <SandboxPanel lab="s3-basics" clouds={offeredClouds()} />
     </main>
   );
 }

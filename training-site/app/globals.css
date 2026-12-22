@@ -233,3 +233,21 @@ details dl {
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+
+.clouds {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.clouds button {
+  flex: auto;
+  padding: 0.4rem;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.clouds button[aria-pressed="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}

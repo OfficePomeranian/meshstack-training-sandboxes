@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const { destination = DEFAULT_DESTINATION } = (await request.json().catch(() => ({}))) as { destination?: string };
   if (!isConsoleUrl(destination)) return NextResponse.json({ error: "destination must be an AWS Console URL" }, { status: 400 });
   try {
-    const uuid = await findSandboxUuid(trainee.username);
+    const uuid = await findSandboxUuid(trainee.username, "aws");
     const key = uuid ? await getConsoleKey(uuid) : null;
     if (!key) return NextResponse.json({ error: "Your sandbox has no one-click sign-in" }, { status: 404 });
     // Behind a proxy request.url holds an internal address; the browser's Origin header has the public one.

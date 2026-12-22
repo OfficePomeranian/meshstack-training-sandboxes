@@ -6,14 +6,17 @@ sandbox through the meshStack API. The browser only calls this site's own routes
 Trainees sign in against a Cognito user pool (`../training-site-infra`: three users, no self sign-up).
 The site keeps the ID token in an httpOnly cookie. Every sandbox route acts on the signed-in trainee's own
 sandbox: the trainee's user name is the sandbox's `name` input, so meshStack is the only record of who owns
-which sandbox. One sandbox per trainee.
+which sandbox. One sandbox per trainee and cloud.
+
+Trainees pick AWS, Azure or Google Cloud. Only AWS sandboxes come with a login and lab files; for the other two
+the site shows the subscription or project ID.
 
 | Route | What it does |
 |---|---|
 | `POST /api/auth/login`, `POST /api/auth/logout` | Sign in with Cognito (`USER_PASSWORD_AUTH`), sign out |
-| `GET /api/sandbox` | Finds the trainee's sandbox (`GET /api/meshobjects/meshbuildingblocks`, filtered by definition version and `name` input) and returns its state |
-| `POST /api/sandbox` | Orders a *Training Sandbox (AWS, API)* building block (`POST /api/meshobjects/meshbuildingblocks`, v2) |
-| `DELETE /api/sandbox` | Deletes it, which closes the AWS account |
+| `GET /api/sandbox?cloud=aws\|azure\|gcp` | Finds the trainee's sandbox (`GET /api/meshobjects/meshbuildingblocks`, filtered by definition version and `name` input) and returns its state |
+| `POST /api/sandbox?cloud=…` | Orders that cloud's *Training Sandbox (…, API)* building block (`POST /api/meshobjects/meshbuildingblocks`, v2) |
+| `DELETE /api/sandbox?cloud=…` | Deletes it, which also deletes the account, subscription or project |
 | `POST /api/sandbox/console` | Turns the trainee's access key into an AWS Console sign-in link (`sts:GetFederationToken` and the AWS federation endpoint), valid for 15 minutes |
 
 The meshStack API key and the trainee's access key stay on the server.
