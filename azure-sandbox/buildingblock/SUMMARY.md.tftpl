@@ -1,18 +1,22 @@
 Your **Azure Sandbox** is ready in workspace `${workspace_identifier}`:
 
 @project[${workspace_identifier}.${project_name}]\
-&nbsp;&nbsp;&nbsp;&nbsp;@tenant[${tenant_uuid}]\
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@buildingblock[${budget_alert_uuid}]
+&nbsp;&nbsp;&nbsp;&nbsp;@tenant[${tenant_uuid}]%{ if budget_alert_uuid != null }\
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@buildingblock[${budget_alert_uuid}]%{ endif }
 
 | | |
 |---|---|
 | Subscription ID | `${platform_tenant_id}` |
+%{ if budget_alert_uuid != null ~}
 | Monthly budget | ${monthly_budget_amount} |
 | Budget alerts go to | ${contact_emails} |
+%{ endif ~}
 
 # Get started
 
 1. Open the [Azure Portal](${console_url}) and sign in with your company account. Your subscription is listed under *Subscriptions*.
 2. Work through your course labs. You are **Project Admin** and can invite fellow trainees under [Access](#/w/${workspace_identifier}/p/${project_name}/access-management/role-mapping).
+%{ if budget_alert_uuid != null ~}
 3. Keep an eye on cost: you get an email at 80 % of the budget and when spend is forecast to exceed it.
-4. When the course is over, delete this building block. That removes the budget alert, the Azure subscription and the project.
+%{ endif ~}
+${budget_alert_uuid != null ? "4" : "3"}. When the course is over, delete this building block. That removes the${budget_alert_uuid != null ? " budget alert, the" : ""} Azure subscription and the project.

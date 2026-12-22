@@ -76,6 +76,8 @@ resource "meshstack_tenant" "sandbox" {
 
 # 4. A simple resource inside the tenant: the Budget Alert building block from meshStack Hub
 resource "meshstack_building_block" "budget_alert" {
+  count = var.budget_alert_definition_version_uuid == "" ? 0 : 1
+
   spec = {
     building_block_definition_version_ref = {
       uuid = var.budget_alert_definition_version_uuid

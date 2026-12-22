@@ -67,7 +67,8 @@ variable "landing_zone_ref" {
 
 variable "budget_alert_definition_version_uuid" {
   type        = string
-  description = "UUID of the released Budget Alert building block definition version that is added to the sandbox tenant."
+  description = "UUID of the released Budget Alert building block definition version that is added to the sandbox tenant. Empty adds no budget alert."
+  default     = ""
 }
 
 variable "project_tags" {
