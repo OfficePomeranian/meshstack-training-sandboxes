@@ -65,22 +65,27 @@ Platform UUIDs, landing zones and Budget Alert definition versions are set in `m
 ## Ordering sandboxes through the API (training site)
 
 For a training site that requests sandboxes through the meshStack API, so that trainees never see meshStack,
-`meshstack-integration-api/` creates a workspace `training-site`, makes you its Workspace Manager, and creates two definitions
-and the site's API key in it. It leaves the class definitions above unchanged.
+`meshstack-integration-api/` creates a workspace `training-site`, makes you its Workspace Manager, and creates four definitions,
+the site's API key and an AWS account for the site itself in it. It leaves the class definitions above unchanged.
+The site is in `training-site/`, its trainee logins (Cognito) in `training-site-infra/`.
 
 | Definition | Level | Does |
 |---|---|---|
-| Training Sandbox (AWS, API) | workspace | `aws-sandbox/buildingblock` with `lab_access_definition_version_uuid` set: project, AWS account, **Lab Access**, budget alert. Passes up `sign_in_url`, `username`, `password`, `bucket_url`. |
-| Training Lab Access (AWS) | tenant | `aws-lab-access/buildingblock`: an IAM user with a console password and an S3 bucket with the files of `labs/<lab>/`. |
+| Training Sandbox (AWS, API) | workspace | `aws-sandbox/buildingblock` with `lab_access_definition_version_uuid` set: project, AWS account, **Lab Access**. Passes up the trainee's sign-in data and the bucket link. |
+| Training Sandbox (Azure, API), Training Sandbox (GCP, API) | workspace | `azure-sandbox/buildingblock`, `gcp-sandbox/buildingblock`: project and subscription or Google Cloud project. No trainee login yet. |
+| Training Lab Access (AWS) | tenant | `aws-lab-access/buildingblock`: an IAM user with an access key (for one-click console sign-in) and a console password, and an S3 bucket with the files of `labs/<lab>/`. |
 
-The site creates one building block of *Training Sandbox (AWS, API)*, polls it until it succeeded, reads its outputs, and deletes it when the lab ends.
+The budget alert is off for AWS and Azure: AWS Budget Alert v2 fails on every run, and Azure Subscription Budget Alert v13 sometimes
+fails to delete (see `meshstack-integration-api/variables.tf`).
+
+The site creates one building block of the chosen cloud's definition, polls it until it succeeded, reads its outputs, and deletes it when the lab ends.
 
 Lab Access runs as `likvid-prod-buildingblock-cf-deploy` and assumes `LikvidBuildingBlockServiceRole` in the account,
 the only role the likvid SCP `likvid-prod-DenyCreateIAMUser` lets create IAM users. A StackSet adds that role to a new account a few minutes
 after the account exists, so `prerun.sh` waits until the role can be assumed. Without it, the first run fails, as the first AWS test of the
 budget alert did.
 
-The password is a plain output: meshStack has no sensitive outputs. That is acceptable for a short-lived sandbox only.
+The password and the access key are plain outputs: meshStack has no sensitive outputs. That is acceptable for a short-lived sandbox only.
 
 Put `workspace_manager`, `security_contact`, `budget_contact_emails`, `lab_access_aws_access_key_id`, `repository_url`
 and `git_ref` into a git-ignored `local.auto.tfvars`, and the secret access key into `TF_VAR_lab_access_aws_secret_access_key`.
